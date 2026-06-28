@@ -111,6 +111,7 @@
 			<version>3.14.0</version>
 			<scope>compile</scope>
 		</dependency>
+		<!-- Disabled: SNAPSHOT artifacts not available in any configured repository
 		<dependency>
 			<groupId>com.github.lastrix</groupId>
 			<artifactId>asn1s-schema</artifactId>
@@ -127,6 +128,7 @@
 			<version>0.3-ALPHA-SNAPSHOT</version>
 			<scope>compile</scope>
 		</dependency>
+		-->
 		<dependency>
 			<groupId>commons-io</groupId>
 			<artifactId>commons-io</artifactId>
@@ -147,6 +149,7 @@
 			<artifactId>javatuples</artifactId>
 			<version>1.2</version>
 		</dependency>
+		<!-- Disabled: SNAPSHOT artifacts not available in any configured repository
 		<dependency>
 			<groupId>io.github.ericsson-mts</groupId>
 			<artifactId>mts-asn1-core</artifactId>
@@ -162,6 +165,7 @@
 			<artifactId>mts-asn1-per</artifactId>
 			<version>master-SNAPSHOT</version>
 		</dependency>
+		-->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-actuator</artifactId>
@@ -179,17 +183,54 @@
 			<artifactId>junit-vintage-engine</artifactId>
 			<version>5.3.2</version>
 		</dependency>
+
 	</dependencies>
 	<build>
 		<plugins>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
-				<version>2.4</version>
+				<version>3.11.0</version>
 				<configuration>
 					<source>${java.version}</source>
 					<target>${java.version}</target>
+					<compilerArgs>
+						<arg>--add-modules</arg>
+						<arg>jdk.sctp</arg>
+					</compilerArgs>
 				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<version>3.1.2</version>
+				<configuration>
+					<argLine>
+						${argLine}
+						--add-modules jdk.sctp
+						--add-opens java.base/java.lang=ALL-UNNAMED
+						--add-opens jdk.sctp/com.sun.nio.sctp=ALL-UNNAMED
+					</argLine>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>0.8.10</version>
+				<executions>
+					<execution>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>report</id>
+						<phase>test</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
