@@ -2,9 +2,7 @@ package com.hpe.cms4g.cmb;
 
 import java.io.IOException;
 import java.io.PrintStream;
-import java.net.InetSocketAddress;
 import java.nio.ByteBuffer;
-import java.nio.charset.Charset;
 import java.nio.charset.CharsetDecoder;
 
 import com.sun.nio.sctp.AbstractNotificationHandler;
@@ -17,18 +15,13 @@ import com.sun.nio.sctp.ShutdownNotification;
 
 
 public class DaytimeClient {
-    static int SERVER_PORT = 3456;
-    static int US_STREAM = 0;
-    static int FR_STREAM = 1;
 
     public static void main(String[] args) throws IOException {
-        InetSocketAddress serverAddr = new InetSocketAddress("localhost", 
-                                                             SERVER_PORT);
-        ByteBuffer buf = ByteBuffer.allocateDirect(60);
-        Charset charset = Charset.forName("ISO-8859-1");
-        CharsetDecoder decoder = charset.newDecoder();
+        ByteBuffer buf = SctpUtils.createByteBuffer();
+        CharsetDecoder decoder = SctpUtils.createDecoder();
 
-        SctpChannel sc = SctpChannel.open(serverAddr, 0, 0);
+        SctpChannel sc = SctpChannel.open(
+                SctpUtils.createServerAddress(SctpConfig.DEFAULT_HOST), 0, 0);
 
         /* handler to keep track of association setup and termination */
         AssociationHandler assocHandler = new AssociationHandler();
@@ -40,11 +33,11 @@ public class DaytimeClient {
             buf.flip();
 
             if (buf.remaining() > 0 &&
-                messageInfo.streamNumber() == US_STREAM) {
+                messageInfo.streamNumber() == SctpConfig.US_STREAM) {
 
                 System.out.println("(US) " + decoder.decode(buf).toString());
             } else if (buf.remaining() > 0 && 
-                       messageInfo.streamNumber() == FR_STREAM) {
+                       messageInfo.streamNumber() == SctpConfig.FR_STREAM) {
 
                 System.out.println("(FR) " +  decoder.decode(buf).toString());
             }
